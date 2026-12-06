@@ -19,7 +19,7 @@ parameters:
 executors:
   go:
     docker:
-      - image: cimg/go:1.26
+      - image: cimg/go:1.27
   # For the smoke jobs. cimg/base has no Go and no Bun, so it proves setup-bun
   # installs from nothing. Alpine is the musl build; macOS and Windows are
   # where PATH and linking differ from Linux.
