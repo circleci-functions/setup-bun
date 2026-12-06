@@ -28,7 +28,7 @@ executors:
       - image: cimg/base:stable
   alpine:
     docker:
-      - image: alpine:3.22
+      - image: alpine:3.24
   arm64:
     machine:
       image: ubuntu-2404:current

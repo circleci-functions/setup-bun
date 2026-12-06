@@ -5,9 +5,9 @@ go 1.26.4
 require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/Masterminds/semver/v3 v3.5.0
-	github.com/alecthomas/kong v1.15.0
+	github.com/alecthomas/kong v1.17.0
 	github.com/circleci-functions/toolkit v0.5.0
-	golang.org/x/sys v0.47.0
+	golang.org/x/sys v0.50.0
 	gotest.tools/v3 v3.5.2
 )
 
