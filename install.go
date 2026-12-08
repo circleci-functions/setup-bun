@@ -37,10 +37,10 @@ func (c *installCmd) Run(ctx context.Context, client *sdk.Client) error {
 		return err
 	}
 	if spec == "" {
-		if version, ok := onPath(); ok {
+		if version, bin, ok := onPath(); ok {
 			fmt.Fprintf(os.Stderr, "setup-bun: using the Bun %s already on PATH; pass --bun-version to install another\n", version)
 			c.addGlobalBinDir()
-			return nil
+			return setOutputs(ctx, client, version, installRoot(bin))
 		}
 		fmt.Fprintf(os.Stderr, "setup-bun: no --bun-version, .bun-version or Bun pin in package.json, and no bun on PATH; using %s\n", bunversion.Latest)
 		spec = bunversion.Latest
@@ -74,7 +74,7 @@ func (c *installCmd) Run(ctx context.Context, client *sdk.Client) error {
 	}
 	fmt.Fprintf(os.Stderr, "setup-bun: Bun %s installed at %s, linked into %s\n", version, root, dir)
 	c.addGlobalBinDir()
-	return nil
+	return setOutputs(ctx, client, version, root)
 }
 
 // resolve returns the newest Bun release matching spec.
@@ -168,14 +168,15 @@ func (c *installCmd) addGlobalBinDir() {
 	}
 }
 
-// onPath returns the version of the bun on PATH, if there is one that runs.
-func onPath() (string, bool) {
+// onPath returns the version and location of the bun on PATH, if there is one
+// that runs.
+func onPath() (version, bin string, ok bool) {
 	bin, err := exec.LookPath("bun")
 	if err != nil {
-		return "", false
+		return "", "", false
 	}
-	version, err := bunpath.ReportedVersion(bin)
-	return version, err == nil && version != ""
+	version, err = bunpath.ReportedVersion(bin)
+	return version, bin, err == nil && version != ""
 }
 
 // installCacheKey is the job cache key for an install of version for target

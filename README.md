@@ -163,6 +163,33 @@ can run without one, nothing is cached.
 | `--override-command` | (empty) | Command to run instead of `bun install --frozen-lockfile` |
 | `--cache` | true | Set `--cache=false` to disable caching packages |
 
+## Outputs
+
+Give the step an `id` and later steps in the job can read what it set with
+`${{ steps.<id>.outputs.<name> }}`. Installing Bun sets both outputs below;
+`install-packages` sets none.
+
+| Output | Type | Set by | Holds |
+|--------|------|--------|-------|
+| `version` | string | install | The exact Bun version installed, such as `1.4.2`, not the spec asked for (`1.4`, `^1.3`, `latest`). When the `bun` already on `PATH` is used, its version. |
+| `path` | string | install | The root directory of the install, which holds `bin/` with `bun` and `bunx`. For a `bun` already on `PATH`, the directory above the one holding it. |
+
+The version is useful in a cache key, as `latest` doesn't say what it got:
+
+```yaml
+- bun:
+    id: bun
+    with:
+      bun-version: latest
+- restore_cache:
+    key: bun-packages-${{ steps.bun.outputs.version }}-{{ checksum "bun.lock" }}
+- bun/install-packages
+- save_cache:
+    key: bun-packages-${{ steps.bun.outputs.version }}-{{ checksum "bun.lock" }}
+    paths:
+      - ~/.bun/install/cache
+```
+
 ## Platform support
 
 | Platform | Notes |
