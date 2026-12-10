@@ -172,7 +172,7 @@ Give the step an `id` and later steps in the job can read what it set with
 | Output | Type | Set by | Holds |
 |--------|------|--------|-------|
 | `version` | string | install | The exact Bun version installed, such as `1.4.2`, not the spec asked for (`1.4`, `^1.3`, `latest`). When the `bun` already on `PATH` is used, its version. |
-| `path` | string | install | The root directory of the install, which holds `bin/` with `bun` and `bunx`. For a `bun` already on `PATH`, the directory above the one holding it. |
+| `path` | string | install | The root directory of the install, which holds `bin/` with `bun` and `bunx`. For a `bun` already on `PATH`, the directory above the `bin/` holding it, after following any symlink. |
 
 The version is useful in a cache key, as `latest` doesn't say what it got:
 

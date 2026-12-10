@@ -4,11 +4,14 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"gotest.tools/v3/assert"
 	"gotest.tools/v3/assert/cmp"
+	"gotest.tools/v3/skip"
 
 	"github.com/circleci-functions/toolkit/functionyaml"
 	"github.com/circleci-functions/toolkit/sdk"
@@ -44,6 +47,26 @@ func TestInstallRoot(t *testing.T) {
 	for bin, want := range cases {
 		assert.Check(t, cmp.Equal(installRoot(bin), want), "bin %s", bin)
 	}
+}
+
+func TestInstallRootFollowsASymlink(t *testing.T) {
+	skip.If(t, runtime.GOOS == "windows", "creating symlinks needs privileges on Windows")
+	tmp, err := filepath.EvalSymlinks(t.TempDir())
+	assert.NilError(t, err)
+	realBin := filepath.Join(tmp, "Cellar", "bun", "1.4.2", "bin")
+	assert.NilError(t, os.MkdirAll(realBin, 0o750))
+	assert.NilError(t, os.WriteFile(filepath.Join(realBin, "bun"), nil, 0o755))
+	linkDir := filepath.Join(tmp, "homebrew", "bin")
+	assert.NilError(t, os.MkdirAll(linkDir, 0o750))
+	link := filepath.Join(linkDir, "bun")
+	assert.NilError(t, os.Symlink(filepath.Join(realBin, "bun"), link))
+
+	assert.Check(t, cmp.Equal(installRoot(link), filepath.Join(tmp, "Cellar", "bun", "1.4.2")))
+}
+
+func TestInstallRootKeepsAnUnresolvablePath(t *testing.T) {
+	missing := filepath.Join(t.TempDir(), "gone", "bin", "bun")
+	assert.Check(t, cmp.Equal(installRoot(missing), filepath.Dir(filepath.Dir(missing))))
 }
 
 func TestOutputsAreValid(t *testing.T) {
