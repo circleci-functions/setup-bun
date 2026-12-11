@@ -29,7 +29,7 @@ func run(ctx context.Context, client *sdk.Client) error {
 		kong.Name("setup-bun"),
 		kong.Description("Install Bun and put bun and bunx on PATH for later steps, and optionally run a frozen bun install, caching what each downloads."),
 		kong.UsageOnError(),
-		functionyaml.Embed(),
+		functionyaml.Embed(outputs...),
 	)
 	kCtx.BindTo(ctx, (*context.Context)(nil))
 	kCtx.Bind(client)
